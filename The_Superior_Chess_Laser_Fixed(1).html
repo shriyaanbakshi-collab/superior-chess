@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Superior — Legendary Chess</title>
+<style>
+:root{--light:#f0d9b5;--dark:#b58863;--ink:#25221e;--gold:#d7ad48;--blue:#3277c8;--panel:#20252c;--panel2:#2b323b;--muted:#bac3cd;--red:#ff303b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#394654,#171c23 65%,#101419);color:#f5f7fa;font:15px/1.45 Arial,sans-serif;min-height:100vh}
+header{text-align:center;padding:20px 12px 12px}h1{margin:0;color:#f1cc70;letter-spacing:2px;font-size:clamp(27px,4vw,43px);text-shadow:0 2px 16px #000}header p{margin:6px 0;color:#cbd5df}
+main{width:min(1180px,97vw);margin:0 auto 28px;display:grid;grid-template-columns:minmax(300px, min(68vw,700px)) minmax(260px,1fr);gap:18px;align-items:start}
+.panel{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid #596574;border-radius:15px;padding:14px;box-shadow:0 12px 35px #0005}
+.topline{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:11px;font-weight:bold}.white-label{color:#f3d78e}.black-label{color:#cbd5df}
+.board-wrap{position:relative}.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:5px solid #393f46;border-radius:5px;overflow:hidden;box-shadow:0 8px 28px #0008;position:relative}
+.sq{border:0;position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1;padding:0;cursor:pointer;font-size:clamp(25px,5.4vw,59px);line-height:1}.light{background:var(--light)}.dark{background:var(--dark)}.sq:hover{filter:brightness(1.08)}.sq.selected{box-shadow:inset 0 0 0 5px #f4d35e}.sq.move::after{content:"";position:absolute;width:22%;height:22%;border-radius:50%;background:#243b2c88}.sq.capture::after{content:"";position:absolute;inset:4%;border:4px solid #b52c32aa;border-radius:50%}.sq.laser-target{box-shadow:inset 0 0 0 5px #f33;animation:pulse .65s infinite alternate}
+@keyframes pulse{from{background-color:#ff777766}to{background-color:#ff171799}}
+.piece{z-index:1;user-select:none}.superior{color:#f7f7f4;text-shadow:1px 2px 0 #101820,2px 3px 0 #b68a2e,0 0 8px #4288d8;filter:drop-shadow(0 2px 2px #0008)}.blackpiece{color:#20242a;text-shadow:0 1px 0 #f4e8cf,0 2px 3px #0008}.coord{position:absolute;left:4px;top:2px;font-size:10px;font-weight:bold;color:#514536;z-index:2}.dark .coord{color:#f4e4ce}
+.beam{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:visible}.beam line{stroke:#ff202d;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 5px #ff1824) drop-shadow(0 0 12px #ff1824);animation:beamfade .8s ease-out forwards}@keyframes beamfade{0%{opacity:1;stroke-width:9}100%{opacity:0;stroke-width:2}}
+.controls h2{font-size:19px;color:#f1cf79;margin:3px 0 10px}.status{padding:11px;border-radius:9px;background:#141a20;border:1px solid #536170;min-height:48px;margin-bottom:10px}.row{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}.btn{border:1px solid #7b8998;background:linear-gradient(#495563,#303943);color:white;padding:10px 13px;border-radius:8px;font-weight:bold;cursor:pointer}.btn:hover{filter:brightness(1.15)}.btn:disabled{opacity:.4;cursor:not-allowed}.primary{background:linear-gradient(#d5ad4e,#8e6821);border-color:#f0d27b;color:#15191e}.laser{background:linear-gradient(#f0444b,#8f151c);border-color:#ff8d91}.active{outline:3px solid #f2d16d}
+.rules{font-size:13px;color:#e2e7ed;line-height:1.6}.rules b{color:#f3d27b}.small{font-size:12px;color:var(--muted)}.log{height:145px;overflow:auto;background:#141a20;padding:9px;border-radius:8px;font-size:12px;line-height:1.6}.tag{display:inline-block;padding:3px 7px;border-radius:20px;background:#3d4854;color:#e8edf2;font-size:11px;margin:2px}.engine{padding:9px;background:#141a20;border-radius:8px;margin:8px 0}.engine strong{color:#f1d17c}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#d7dee6;margin:8px 0}
+@media(max-width:790px){main{grid-template-columns:1fr;width:min(680px,97vw)}.panel{padding:10px}}
+</style></head>
+<body>
+<header><h1>♛ THE SUPERIOR ♛</h1><p>Legendary Laser Chess · White: You vs Black: Stockfish</p></header>
+<main>
+<section class="panel">
+ <div class="topline"><span class="white-label">WHITE — YOU · THE SUPERIOR</span><span class="black-label">BLACK — STOCKFISH</span></div>
+ <div class="board-wrap"><div id="board" class="board" aria-label="Chess board"></div><svg id="beam" class="beam" viewBox="0 0 800 800" preserveAspectRatio="none"></svg></div>
+ <div class="legend"><span>● Legal move</span><span>◎ Capture</span><span style="color:#ff666b">▰ Laser target</span></div>
+ <p class="small">Black has the full normal chess army. White has The Superior on e1.</p>
+</section>
+<aside class="panel controls">
+ <h2>⚔ Battle controls</h2><div id="status" class="status">White to move. Select The Superior.</div>
+ <div><b>Laser charges:</b> <span id="charges">2 / 2</span> <span class="small">(2 shots per 3 White turns)</span><p class="small" style="margin:5px 0 0">To laser-capture: press Shoot laser, then click a red-highlighted black piece. The beam goes through other pieces.</p></div>
+ <div class="row"><button id="shoot" class="btn laser">⚡ Shoot laser</button><button id="teleport" class="btn">✦ Teleport</button></div>
+ <div class="row"><button id="cancel" class="btn">Cancel action</button><button id="restart" class="btn primary">New game</button></div>
+ <div class="engine"><strong>Engine:</strong> <span id="engineState">Loading Stockfish…</span><br><span class="small">Maximum-strength settings requested (Skill 20, unrestricted strength). Internet is needed for the engine.</span></div>
+ <h2>Your custom piece</h2>
+ <div class="rules">
+ ♛ <b>Queen-style:</b> slides any number of squares horizontally, vertically or diagonally. The Superior can jump over pieces and capture any black piece along the line. The Black King can only be captured if the whole path is clear.<br>
+ ♞ <b>Knight:</b> jumps in a 2+1 L-shape.<br>
+ ♘ <b>Camel:</b> jumps 3+1 squares.<br>
+ ⚡ <b>Laser:</b> destroys any black piece anywhere except the Black King. Two shots per three White turns. Laser can give check only as a visual warning; the King is immune to laser capture.<br>
+ ✦ <b>Teleport:</b> moves to any empty square, even if pieces lie between. It cannot capture by teleporting.<br>
+ 👑 <b>Black King:</b> special rule! The Superior must have a direct, unobstructed queen-style line to capture it. It cannot jump over even one piece to capture the King. It may still jump over pieces to capture other targets.
+ </div>
+ <h2 style="margin-top:16px">Battle log</h2><div id="log" class="log">The battle is ready. White moves first.</div>
+ <p class="small">Stockfish plays Black's ordinary chess moves. It is not taught The Superior's special moves; its position uses a standard-king placeholder for engine analysis. If the engine cannot load, a simple fallback opponent is used.</p>
+</aside></main>
+<script>
+const glyph={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const files='abcdefgh';let board=[],selected=-1,targets=[],mode='',whiteTurn=true,whiteTurns=0,shots=2,gameOver=false,logs=[],engine=null,engineReady=false,engineBusy=false;
+const $=id=>document.getElementById(id);
+function initial(){board=Array(64).fill(null);const back='rnbqkbnr';for(let c=0;c<8;c++){board[c]=back[c];board[8+c]='p';board[48+c]=null;}board[60]='S';selected=-1;targets=[];mode='';whiteTurn=true;whiteTurns=0;shots=2;gameOver=false;engineBusy=false;logs=['New battle. White moves first.'];render();say('Your turn! Select The Superior.');logRender();}
+function sqName(i){return files[i%8]+(8-Math.floor(i/8));}function inside(r,c){return r>=0&&r<8&&c>=0&&c<8;}function isWhite(p){return p==='S';}function isBlack(p){return !!p&&p===p.toLowerCase();}
+function addSlide(out,from,dr,dc){let r=Math.floor(from/8)+dr,c=from%8+dc;while(inside(r,c)){let t=r*8+c,p=board[t];if(!p)out.push(t);else if(isBlack(p)){if(p==='k'){if(clearQueenCaptureKing(from,t))out.push(t);}
+else out.push(t);/* The Superior passes over occupied squares and keeps travelling. */}r+=dr;c+=dc;}}
+function superiorMoves(){const f=board.indexOf('S');if(f<0)return[];let out=[];for(let [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]])addSlide(out,f,dr,dc);
+ for(let [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1],[-3,-1],[-3,1],[3,-1],[3,1],[-1,-3],[-1,3],[1,-3],[1,3]]){let r=Math.floor(f/8)+dr,c=f%8+dc;if(inside(r,c)){let t=r*8+c;if(!board[t]||isBlack(board[t])&&board[t]!=='k')out.push(t);}}
+ return [...new Set(out)];}
+function clearQueenCaptureKing(from,to){let dr=Math.sign(Math.floor(to/8)-Math.floor(from/8)),dc=Math.sign(to%8-from%8),rd=Math.abs(Math.floor(to/8)-Math.floor(from/8)),cd=Math.abs(to%8-from%8);if(!(dr===0||dc===0||rd===cd))return false;let r=Math.floor(from/8)+dr,c=from%8+dc;while(r!==Math.floor(to/8)||c!==to%8){if(board[r*8+c])return false;r+=dr;c+=dc;}return true;}
+function superiorCanCaptureKing(){let s=board.indexOf('S'),k=board.indexOf('k');return s>=0&&k>=0&&clearQueenCaptureKing(s,k);}
+function blackPseudoMoves(from){let p=board[from],r=Math.floor(from/8),c=from%8,out=[];if(!isBlack(p))return out;let type=p;
+ const step=(dr,dc,repeat=false)=>{let rr=r+dr,cc=c+dc;while(inside(rr,cc)){let t=rr*8+cc;if(!board[t])out.push(t);else{if(isWhite(board[t]))out.push(t);break;}if(!repeat)break;rr+=dr;cc+=dc;}};
+ if(type==='p'){if(inside(r+1,c)&&!board[(r+1)*8+c]){out.push((r+1)*8+c);if(r===1&&!board[(r+2)*8+c])out.push((r+2)*8+c);}for(let dc of [-1,1])if(inside(r+1,c+dc)&&isWhite(board[(r+1)*8+c+dc]))out.push((r+1)*8+c+dc);}
+ if(type==='n')for(let [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]])step(dr,dc);
+ if(type==='b'||type==='q')for(let [dr,dc] of [[-1,-1],[-1,1],[1,-1],[1,1]])step(dr,dc,true);
+ if(type==='r'||type==='q'||type==='k')for(let [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]])step(dr,dc,type!=='k');
+ if(type==='k')for(let [dr,dc] of [[-1,-1],[-1,1],[1,-1],[1,1]])step(dr,dc);
+ return out;}
+function attackedByBlack(square){for(let i=0;i<64;i++)if(isBlack(board[i])&&blackPseudoMoves(i).includes(square))return true;return false;}
+function legalBlackMoves(){let out=[];for(let f=0;f<64;f++)if(isBlack(board[f]))for(let t of blackPseudoMoves(f)){let moving=board[f],captured=board[t];board[t]=moving;board[f]=null;let s=board.indexOf('S');let safe=s<0||!attackedByBlack(s);board[f]=moving;board[t]=captured;if(safe)out.push({from:f,to:t,capture:!!captured});}return out;}
+function render(){let el=$('board');el.innerHTML='';for(let i=0;i<64;i++){let b=document.createElement('button');b.className='sq '+((Math.floor(i/8)+i%8)%2?'dark':'light');if(i===selected)b.classList.add('selected');if(targets.includes(i))b.classList.add(board[i]?'capture':'move');if(mode==='laser'&&isBlack(board[i])&&board[i]!=='k')b.classList.add('laser-target');let p=board[i];let content='';if(i%8===0)content+='<span class="coord">'+(8-Math.floor(i/8))+'</span>';if(p)content+='<span class="piece '+(p==='S'?'superior':'blackpiece')+'">'+(p==='S'?'♛':glyph[p])+'</span>';b.innerHTML=content;b.onclick=()=>clickSquare(i);el.appendChild(b);} $('charges').textContent=shots+' / 2';$('shoot').disabled=!whiteTurn||gameOver||shots<=0;$('teleport').disabled=!whiteTurn||gameOver;$('engineState').textContent=engineReady?'Stockfish ready · maximum settings':engine?'Starting engine…':'Fallback opponent';}
+function say(s){$('status').textContent=s;}function log(s){logs.push(s);logRender();}function logRender(){$('log').innerHTML=logs.slice(-14).map(x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;')).join('<br>');$('log').scrollTop=$('log').scrollHeight;}
+function clickSquare(i){if(gameOver||!whiteTurn||engineBusy)return;
+ if(mode==='laser'){if(isBlack(board[i])&&board[i]!=='k'){fireLaser(i);return;}say(board[i]==='k'?'The Black King is immune to lasers. Choose another black piece.':'Click a black piece glowing red to destroy it.');return;}
+ if(mode==='teleport'){if(!board[i]){let from=board.indexOf('S');board[i]='S';board[from]=null;log('The Superior teleported to '+sqName(i)+'.');endWhiteTurn();}else say('Teleport only works on an empty square.');return;}
+ if(i===board.indexOf('S')){selected=i;targets=superiorMoves();say('The Superior selected. Choose a highlighted square, or use Laser / Teleport.');render();return;}
+ if(selected===board.indexOf('S')&&targets.includes(i)){let from=selected;if(board[i]==='k'){if(!clearQueenCaptureKing(from,i)){say('The Black King can only be captured by a direct, unobstructed queen-style move.');return;}board[i]='S';board[from]=null;log('THE SUPERIOR CAPTURED THE BLACK KING!');gameOver=true;selected=-1;targets=[];render();say('VICTORY! The Black King was captured directly.');return;}if(board[i]&&board[i]!=='k'&&!isBlack(board[i]))return;let taken=board[i];board[i]='S';board[from]=null;log('The Superior moved to '+sqName(i)+(taken?' and captured '+taken+'.':'.'));endWhiteTurn();return;}
+ say('Select The Superior first.');}
+function fireLaser(i){
+ // A laser is a ranged capture: pieces between The Superior and the target do NOT block it.
+ const victim=board[i];
+ if(!isBlack(victim)||victim==='k'){say('Choose a black piece other than the Black King.');return;}
+ if(shots<=0){mode='';say('No laser shots left.');render();return;}
+ const from=board.indexOf('S'),boardEl=$('board'),boardRect=boardEl.getBoundingClientRect();
+ const a=boardEl.children[from].getBoundingClientRect(),b=boardEl.children[i].getBoundingClientRect();
+ const x1=((a.left+a.width/2-boardRect.left)/boardRect.width)*800;
+ const y1=((a.top+a.height/2-boardRect.top)/boardRect.height)*800;
+ const x2=((b.left+b.width/2-boardRect.left)/boardRect.width)*800;
+ const y2=((b.top+b.height/2-boardRect.top)/boardRect.height)*800;
+ const beam=$('beam');beam.setAttribute('viewBox','0 0 800 800');
+ beam.innerHTML='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'"/>';
+ setTimeout(()=>{beam.innerHTML='';},850);
+ board[i]=null;shots--;mode='';
+ log('RED LASER fired at '+sqName(i)+' — '+victim+' destroyed, even through other pieces.');
+ endWhiteTurn();
+}
+function endWhiteTurn(){selected=-1;targets=[];mode='';whiteTurns++;if(whiteTurns%3===0)shots=2;whiteTurn=false;render();if(board.indexOf('k')<0){gameOver=true;say('You win!');render();return;}let check=superiorCanCaptureKing();say(check?'CHECK! The Superior attacks the Black King. Black is thinking…':'Black is thinking…');engineMove();}
+function blackApply(m){let p=board[m.from],cap=board[m.to];board[m.to]=p;board[m.from]=null;log('Black '+p+' moved '+sqName(m.from)+' → '+sqName(m.to)+(cap?' and captured The Superior.':'.'));if(cap==='S'){gameOver=true;whiteTurn=false;render();say('GAME OVER — Black captured The Superior.');return;}whiteTurn=true;render();say(superiorCanCaptureKing()?'Your turn! The Black King is in check.':'Your turn! Select The Superior.');}
+function fenForEngine(){let rows=[];for(let r=0;r<8;r++){let row='',empty=0;for(let c=0;c<8;c++){let p=board[r*8+c];if(p==='S')p='K';if(!p)empty++;else{if(empty){row+=empty;empty=0;}row+=p;}}if(empty)row+=empty;rows.push(row);}return rows.join('/')+' b - - 0 1';}
+function initEngine(){try{const workerCode="importScripts('https://cdn.jsdelivr.net/npm/stockfish@16.0.0/stockfish.js');";const blob=new Blob([workerCode],{type:'application/javascript'});engine=new Worker(URL.createObjectURL(blob));engine.onmessage=e=>{let msg=String(e.data||'');if(msg==='uciok'){engine.postMessage('setoption name Skill Level value 20');engine.postMessage('setoption name UCI_LimitStrength value false');engine.postMessage('setoption name Threads value 1');engine.postMessage('setoption name Hash value 128');engine.postMessage('isready');}if(msg==='readyok'){engineReady=true;render();}if(msg.startsWith('bestmove ')){engineBusy=false;let u=msg.split(/\s+/)[1];if(u&&u!=='(none)'&&u.length>=4){let from=(8-Number(u[1]))*8+files.indexOf(u[0]),to=(8-Number(u[3]))*8+files.indexOf(u[2]);let valid=legalBlackMoves().find(m=>m.from===from&&m.to===to);if(valid){blackApply(valid);return;}}fallbackMove();}};engine.onerror=()=>{engineReady=false;engine=null;render();};engine.postMessage('uci');}catch(e){engine=null;render();}}
+function engineMove(){if(gameOver)return;engineBusy=true;if(engineReady&&engine){try{engine.postMessage('position fen '+fenForEngine());engine.postMessage('go depth 20');return;}catch(e){engineBusy=false;}}setTimeout(fallbackMove,300);}
+function fallbackMove(){if(gameOver)return;engineBusy=false;let moves=legalBlackMoves();if(!moves.length){gameOver=true;render();say('Black has no legal move. You win!');return;}let m=moves[Math.floor(Math.random()*moves.length)];blackApply(m);}
+$('shoot').onclick=()=>{if(!whiteTurn||gameOver||shots<=0)return;mode='laser';selected=-1;targets=[];say('LASER READY: click a red-highlighted black piece. The beam passes through all pieces. The Black King is immune.');render();};$('teleport').onclick=()=>{if(!whiteTurn||gameOver)return;mode='teleport';selected=-1;targets=[];say('TELEPORT MODE: click any empty square, even across occupied squares.');render();};$('cancel').onclick=()=>{mode='';selected=-1;targets=[];say(whiteTurn?'Your turn. Select The Superior.':'Black is thinking…');render();};$('restart').onclick=()=>{initial();if(!engine) initEngine();};
+initial();initEngine();
+</script></body></html>
